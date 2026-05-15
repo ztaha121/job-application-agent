@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobAgent AI - Zaynab Taha</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#030712;color:#e2e8f0;font-family:'DM Mono','Fira Code',monospace;display:flex;flex-direction:column}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0f172a}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+input,textarea,select{background:#0f172a;color:#e2e8f0;border:1px solid #1e293b;border-radius:6px;padding:7px 11px;font-family:inherit;font-size:12px;outline:none;width:100%;box-sizing:border-box}
+input:focus,textarea:focus{border-color:#38bdf8}
+button{font-family:inherit;cursor:pointer;transition:all 0.2s}
+button:hover{opacity:.82}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #1e293b;border-top:2px solid #38bdf8;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+.sg{border-top-color:#4ade80}
+#header{padding:18px 24px 0;border-bottom:1px solid #0f172a}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#f1f5f9}
+.logo span{color:#38bdf8}
+.sub{margin:2px 0 0;font-size:11px;color:#334155}
+.sub b{color:#4ade80}
+.gs{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;animation:pulse 2s infinite}
+.dot.red{background:#f87171;box-shadow:0 0 6px #f87171}
+.st{font-size:11px;color:#4ade80}
+.st.red{color:#f87171}
+.tabs{display:flex;gap:2px}
+.tab{background:none;color:#475569;border:none;border-bottom:2px solid transparent;padding:7px 14px;font-size:12px;border-radius:4px 4px 0 0}
+.tab.active{color:#38bdf8;border-bottom-color:#38bdf8}
+#layout{display:flex;flex:1;overflow:hidden}
+#main{flex:1;overflow-y:auto;padding:22px}
+#sidebar{width:220px;background:#050a12;border-left:1px solid #0f172a;padding:14px;display:flex;flex-direction:column}
+.lt{font-size:10px;color:#1e293b;letter-spacing:1px;margin-bottom:10px}
+#log-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.le{font-size:11px;line-height:1.5;padding-left:7px;border-left:2px solid}
+.lt2{color:#1e293b;display:block;font-size:10px}
+.sd{border-top:1px solid #0f172a;padding-top:12px;margin-top:12px}
+.sr{display:flex;justify-content:space-between;margin-bottom:6px}
+.sk{font-size:11px;color:#334155}
+.sv{font-size:12px;color:#38bdf8}
+.jcard{background:#080d18;border:1px solid #1e293b;border-radius:12px;padding:18px;margin-bottom:10px;transition:all 0.2s;animation:fadeUp 0.3s ease}
+.jcard:hover{border-color:#38bdf8;transform:translateY(-1px)}
+.jrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.jl{flex:1}
+.jt{font-family:'Syne',sans-serif;font-size:15px;color:#f1f5f9}
+.jm{font-size:12px;color:#475569;margin:4px 0 8px}
+.jd{font-size:12px;color:#64748b;line-height:1.6;margin-bottom:10px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{background:#0f1e30;color:#38bdf8;border:1px solid #1e3a5f;border-radius:20px;padding:2px 8px;font-size:11px}
+.remote{background:#0f2a1a;color:#4ade80;border-color:#166534}
+.jr{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.jdate{font-size:11px;color:#334155}
+.abtn{background:#0f2a1a;color:#4ade80;border:1px solid #166534;border-radius:8px;padding:8px 16px;font-size:12px;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center}
+.empty{text-align:center;padding:60px 0;color:#1e293b}
+.acard{background:#080d18;border:1px solid #1e293b;border-radius:12px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;animation:fadeUp 0.3s ease}
+.badge{border-radius:20px;padding:2px 10px;font-size:11px;border:1px solid}
+.icard{background:#080d18;border:1px solid #1e293b;border-radius:12px;padding:16px;margin-bottom:10px}
+#mo{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+#mo.open{display:flex}
+#md{background:#080d18;border:1px solid #1e293b;border-radius:16px;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;padding:26px}
+</style>
+</head>
+<body>
+<div id="header">
+  <div class="hrow">
+    <div>
+      <div class="logo"><span>&#9889;</span> JobAgent AI</div>
+      <p class="sub">Logged in as <b>Zaynab Taha</b> &middot; zay.taha@gmail.com</p>
+    </div>
+    <div class="gs">
+      <div class="dot" id="gdot"></div>
+      <span class="st" id="gst">Connecting...</span>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab(0)">Find Jobs</button>
+    <button class="tab" onclick="setTab(1)">Tracker</button>
+    <button class="tab" onclick="setTab(2)">Inbox</button>
+    <button class="tab" onclick="setTab(3)">Bulk Send</button>
+  </div>
+</div>
+<div id="layout">
+  <div id="main">
+    <div id="tab-0">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+        <button onclick="scrapeJobs()" id="scrape-btn" style="background:#1a0f2e;color:#c084fc;border:1px solid #6d28d9;border-radius:8px;padding:9px 18px;font-size:13px;display:flex;align-items:center;gap:8px">Scrape Real Jobs</button>
+        <button onclick="loadJobs()" id="search-btn" style="background:#0c1a2e;color:#38bdf8;border:1px solid #1e3a5f;border-radius:8px;padding:9px 22px;font-size:13px;display:flex;align-items:center;gap:8px">Find Jobs for Zaynab</button>
+      </div>
+      <div id="jobs-empty" class="empty"><div style="font-size:40px;margin-bottom:10px">&#129302;</div><div style="font-size:13px">Click Find Jobs to load scraped jobs</div></div>
+      <div id="jobs-list"></div>
+    </div>
+    <div id="tab-1" style="display:none">
+      <h2 style="font-family:'Syne',sans-serif;font-size:17px;margin-bottom:4px;color:#f1f5f9">Applications</h2>
+      <p id="tc" style="font-size:12px;color:#334155;margin-bottom:18px">0 applications</p>
+      <div id="te" class="empty"><div style="font-size:40px;margin-bottom:10px">&#128203;</div><div style="font-size:13px">No applications yet</div></div>
+      <div id="tl"></div>
+    </div>
+    <div id="tab-2" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <div><h2 style="font-family:'Syne',sans-serif;font-size:17px;margin-bottom:4px;color:#f1f5f9">Gmail Inbox</h2><p style="font-size:12px;color:#334155">Job replies and interview invites</p></div>
+        <button onclick="loadInbox()" id="ib" style="background:#0c1a2e;color:#60a5fa;border:1px solid #1e3a5f;border-radius:8px;padding:7px 14px;font-size:12px;display:flex;align-items:center;gap:8px">Read Inbox</button>
+      </div>
+      <div id="ie" class="empty"><div style="font-size:40px;margin-bottom:10px">&#128229;</div><div style="font-size:13px">Click Read Inbox</div></div>
+      <div id="il"></div>
+    </div>
+    <div id="tab-3" style="display:none">
+      <h2 style="font-family:'Syne',sans-serif;font-size:17px;margin-bottom:6px;color:#f1f5f9">Bulk Email Send</h2>
+      <p style="font-size:12px;color:#334155;margin-bottom:20px">Paste emails, upload your resume PDF, and send to all at once.</p>
+      <div style="display:grid;gap:14px">
+        <div>
+          <div style="font-size:10px;color:#334155;letter-spacing:1px;margin-bottom:6px">EMAIL ADDRESSES (one per line or comma-separated)</div>
+          <textarea id="bulk-emails" rows="5" placeholder="hr@company1.com&#10;careers@company2.com"></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <div style="font-size:10px;color:#334155;letter-spacing:1px;margin-bottom:6px">JOB TITLE (optional)</div>
+            <input type="text" id="bulk-job-title" placeholder="Data Analyst" />
+          </div>
+          <div>
+            <div style="font-size:10px;color:#334155;letter-spacing:1px;margin-bottom:6px">COMPANY (optional)</div>
+            <input type="text" id="bulk-company" placeholder="Shopify" />
+          </div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:#334155;letter-spacing:1px;margin-bottom:6px">CUSTOM NOTE (optional)</div>
+          <input type="text" id="bulk-custom" placeholder="e.g. I was referred by Ahmed..." />
+        </div>
+        <div>
+          <div style="font-size:10px;color:#334155;letter-spacing:1px;margin-bottom:6px">UPLOAD YOUR RESUME PDF</div>
+          <input type="file" id="bulk-resume" accept=".pdf" style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:8px;width:100%;color:#94a3b8" />
+          <div id="resume-name" style="font-size:11px;color:#4ade80;margin-top:4px"></div>
+        </div>
+        <div id="bulk-preview" style="display:none;background:#050a12;border:1px solid #1e293b;border-radius:8px;padding:14px">
+          <div style="font-size:10px;color:#334155;letter-spacing:1px;margin-bottom:6px">EMAIL PREVIEW</div>
+          <div style="font-size:12px;color:#38bdf8;margin-bottom:8px" id="bulk-subject"></div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.7;white-space:pre-wrap;max-height:200px;overflow-y:auto" id="bulk-body"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button id="bulk-preview-btn" onclick="bulkPreview()" style="flex:1;background:#0c1a2e;color:#38bdf8;border:1px solid #1e3a5f;border-radius:8px;padding:11px 0;font-size:13px">Preview Email</button>
+          <button id="bulk-send-btn" onclick="bulkSend()" disabled style="flex:2;background:#0f2a1a;color:#4ade80;border:1px solid #166534;border-radius:8px;padding:11px 0;font-size:13px;font-weight:600">Send to All Emails</button>
+        </div>
+        <div id="bulk-results" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+  <div id="sidebar">
+    <div class="lt">AGENT LOG</div>
+    <div id="log-list"></div>
+    <div class="sd">
+      <div class="lt">STATS</div>
+      <div class="sr"><span class="sk">Jobs found</span><span class="sv" id="s-jobs">0</span></div>
+      <div class="sr"><span class="sk">Emails sent</span><span class="sv" id="s-sent">0</span></div>
+      <div class="sr"><span class="sk">Inbox</span><span class="sv" id="s-inbox">0</span></div>
+    </div>
+  </div>
+</div>
+<div id="mo">
+  <div id="md">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <div style="font-family:'Syne',sans-serif;font-size:17px;color:#f1f5f9">Application Preview</div>
+      <button onclick="closeModal()" style="background:none;border:none;color:#334155;font-size:22px;cursor:pointer">x</button>
+    </div>
+    <div id="mji" style="background:#050a12;border-radius:8px;padding:12px;margin-bottom:16px;border:1px solid #0f172a"></div>
+    <div id="mb"></div>
+  </div>
+</div>
+<script>
+var API = "http://localhost:5000/api";
+var jobs = [], apps = [], appliedIds = new Set();
+var curJob = null, curDocs = null;
+var bulkResumeB64 = null;
+
+window.onload = function() {
+  log("Agent ready", "success");
+  checkGmail();
+  loadApps();
+  document.getElementById("bulk-resume").addEventListener("change", function() {
+    var file = this.files[0];
+    if (!file) return;
+    document.getElementById("resume-name").textContent = "Loaded: " + file.name;
+    var reader = new FileReader();
+    reader.onload = function(e) { bulkResumeB64 = e.target.result.split(",")[1]; };
+    reader.readAsDataURL(file);
+  });
+};
+
+function log(msg, type) {
+  var c = {success:"#4ade80", error:"#f87171", info:"#475569"};
+  var el = document.createElement("div");
+  el.className = "le";
+  el.style.color = c[type] || c.info;
+  el.style.borderLeftColor = c[type] || "#334155";
+  el.innerHTML = "<span class='lt2'>" + new Date().toLocaleTimeString() + "</span>" + msg;
+  var list = document.getElementById("log-list");
+  list.appendChild(el);
+  list.scrollTop = list.scrollHeight;
+}
+
+function setTab(i) {
+  [0,1,2,3].forEach(function(t) {
+    document.getElementById("tab-"+t).style.display = t===i ? "block" : "none";
+    document.querySelectorAll(".tab")[t].classList.toggle("active", t===i);
+  });
+}
+
+function checkGmail() {
+  fetch(API+"/status")
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      if (d.gmail_ready) {
+        document.getElementById("gdot").classList.remove("red");
+        document.getElementById("gst").classList.remove("red");
+        document.getElementById("gst").textContent = "Gmail Connected";
+        log("Gmail authenticated", "success");
+      } else {
+        document.getElementById("gdot").classList.add("red");
+        document.getElementById("gst").classList.add("red");
+        document.getElementById("gst").textContent = "Gmail not connected";
+      }
+    })
+    .catch(function() {
+      document.getElementById("gdot").classList.add("red");
+      document.getElementById("gst").classList.add("red");
+      document.getElementById("gst").textContent = "Server offline";
+      log("Server offline - run python app.py", "error");
+    });
+}
+
+function loadApps() {
+  fetch(API+"/applications")
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      apps = d.applications || [];
+      appliedIds = new Set(apps.map(function(a){ return a.jobKey; }).filter(Boolean));
+      document.getElementById("s-sent").textContent = apps.length;
+      renderTracker();
+      if (apps.length > 0) log("Loaded " + apps.length + " saved applications", "success");
+    })
+    .catch(function(){});
+}
+
+function scrapeJobs() {
+  log("Run python scraper.py in terminal, then click Find Jobs", "info");
+}
+
+function loadJobs() {
+  var btn = document.getElementById("search-btn");
+  btn.innerHTML = '<span class="spinner"></span> Loading...';
+  btn.disabled = true;
+  log("Loading jobs...");
+  document.getElementById("jobs-empty").style.display = "none";
+  document.getElementById("jobs-list").innerHTML = "";
+  fetch(API+"/jobs", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"})
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      if (d.error) throw new Error(d.error);
+      jobs = d.jobs || [];
+      renderJobs();
+      document.getElementById("s-jobs").textContent = jobs.length;
+      log("Found " + jobs.length + " jobs", "success");
+    })
+    .catch(function(e) { log("Error: " + e.message, "error"); })
+    .finally(function() { btn.innerHTML = "Find Jobs for Zaynab"; btn.disabled = false; });
+}
+
+function renderJobs() {
+  var list = document.getElementById("jobs-list");
+  var visible = jobs.filter(function(j) {
+    return !appliedIds.has((j.title+"|"+j.company).toLowerCase());
+  });
+  if (visible.length === 0) {
+    list.innerHTML = '<div class="empty"><div style="font-size:32px;margin-bottom:8px">&#127881;</div><div style="font-size:13px">Applied to all jobs! Run scraper for more.</div></div>';
+    return;
+  }
+  list.innerHTML = visible.map(function(job) {
+    var reqs = Array.isArray(job.requirements) ? job.requirements : (job.requirements||"").split(",");
+    var tags = reqs.slice(0,5).map(function(r){ return '<span class="tag">'+r.trim()+'</span>'; }).join("");
+    var isRemote = job.type && job.type.toLowerCase().includes("remote");
+    var hasEmail = job.applyEmail && job.applyEmail.length > 0;
+    var actionBtn = hasEmail
+      ? '<button class="abtn" onclick="applyWithAI('+job.id+')">Apply with AI</button><div style="font-size:10px;color:#334155;margin-top:2px">'+job.applyEmail+'</div>'
+      : '<a href="'+(job.applyLink||'#')+'" target="_blank" class="abtn">Apply via Link</a><div style="font-size:10px;color:#475569;margin-top:2px">Opens job page</div>';
+    var viewLink = job.applyLink ? '<a href="'+job.applyLink+'" target="_blank" style="background:#0a1020;color:#64748b;border:1px solid #1e293b;border-radius:8px;padding:6px 12px;font-size:11px;text-decoration:none">View</a>' : '';
+    return '<div class="jcard"><div class="jrow"><div class="jl">'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">'
+      +'<span class="jt">'+job.title+'</span>'
+      +'<span class="tag '+(isRemote?"remote":"")+'">'+job.type+'</span></div>'
+      +'<div class="jm">'+job.company+' &middot; '+job.location+' &middot; '+job.salary+'</div>'
+      +'<div class="jd">'+job.description+'</div>'
+      +'<div class="tags">'+tags+'</div></div>'
+      +'<div class="jr"><div class="jdate">'+job.posted+'</div>'
+      +actionBtn+viewLink
+      +'</div></div></div>';
+  }).join("");
+}
+
+function applyWithAI(jobId) {
+  curJob = null;
+  for (var i=0; i<jobs.length; i++) { if (jobs[i].id===jobId) { curJob=jobs[i]; break; } }
+  if (!curJob) return;
+  curDocs = null;
+  openModal();
+  document.getElementById("mji").innerHTML = '<div style="font-family:\'Syne\',sans-serif;font-size:15px;color:#f1f5f9">'+curJob.title+'</div><div style="font-size:12px;color:#334155;margin-top:2px">'+curJob.company+' &middot; '+curJob.applyEmail+'</div>';
+  document.getElementById("mb").innerHTML = '<div style="text-align:center;padding:40px 0;color:#334155"><div class="spinner" style="width:24px;height:24px;border-width:3px;margin:0 auto 12px"></div><div>Tailoring for '+curJob.title+'...</div></div>';
+  log("Generating application for " + curJob.title + "...");
+  fetch(API+"/generate", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({job:curJob})})
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      if (d.error) throw new Error(d.error);
+      curDocs = d.docs;
+      renderModal();
+      log("Ready - Match: " + curDocs.fitScore + "%", "success");
+    })
+    .catch(function(e) {
+      log("Failed: " + e.message, "error");
+      document.getElementById("mb").innerHTML = '<div style="color:#f87171;text-align:center;padding:20px">Failed: '+e.message+'</div>';
+    });
+}
+
+function renderModal() {
+  var d = curDocs;
+  var sc = d.fitScore>=70?"#4ade80":d.fitScore>=50?"#fbbf24":"#f87171";
+  var skills = (d.highlightedSkills||[]).map(function(s){ return '<span style="background:#0f2a1a;color:#4ade80;border:1px solid #166534;border-radius:20px;padding:2px 8px;font-size:11px">'+s+'</span>'; }).join("");
+  var sendBtn = d.fitScore >= 70
+    ? '<button id="sendbtn" onclick="sendEmail()" style="width:100%;background:#0f2a1a;color:#4ade80;border:1px solid #166634;border-radius:10px;padding:13px 0;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px">Send Email + Attach Resume via Gmail</button>'
+    : '<div style="background:#2a1a0a;border:1px solid #854d0e;border-radius:10px;padding:14px;text-align:center;color:#fbbf24;font-size:13px">Match score '+d.fitScore+'% is below 70% minimum.</div>';
+  document.getElementById("mb").innerHTML =
+    '<div style="display:flex;gap:10px;margin-bottom:14px">'
+    +'<div style="background:#050a12;border:1px solid #1e293b;border-radius:8px;padding:14px;text-align:center;min-width:90px"><div style="font-size:10px;color:#334155;margin-bottom:4px">MATCH</div><div style="font-size:28px;font-weight:800;font-family:\'Syne\',sans-serif;color:'+sc+'">'+d.fitScore+'%</div></div>'
+    +'<div style="flex:1;background:#050a12;border:1px solid #1e293b;border-radius:8px;padding:12px"><div style="font-size:10px;color:#334155;margin-bottom:6px">SKILLS</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">'+skills+'</div><div style="font-size:11px;color:#475569">'+d.fitReason+'</div></div>'
+    +'</div>'
+    +'<div style="font-size:10px;color:#334155;margin-bottom:4px">SUBJECT</div>'
+    +'<div style="background:#050a12;border:1px solid #1e293b;border-radius:8px;padding:10px;font-size:13px;color:#e2e8f0;margin-bottom:12px">'+d.emailSubject+'</div>'
+    +'<div style="font-size:10px;color:#334155;margin-bottom:4px">EMAIL BODY</div>'
+    +'<div style="background:#050a12;border:1px solid #1e293b;border-radius:8px;padding:12px;font-size:12px;color:#94a3b8;line-height:1.7;white-space:pre-wrap;max-height:160px;overflow-y:auto;margin-bottom:12px">'+d.emailBody+'</div>'
+    +'<div style="font-size:10px;color:#334155;margin-bottom:4px">RESUME SUMMARY</div>'
+    +'<div style="background:#050a12;border:1px solid #166534;border-radius:8px;padding:12px;font-size:12px;color:#94a3b8;line-height:1.7;margin-bottom:18px">'+d.resumeSummary+'</div>'
+    +sendBtn
+    +'<div style="text-align:center;font-size:11px;color:#1e3a5f;margin-top:6px">Sends from zay.taha@gmail.com with PDF resume attached</div>';
+}
+
+function sendEmail() {
+  var btn = document.getElementById("sendbtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner sg"></span> Sending...';
+  log("Sending to " + curJob.applyEmail + "...");
+  fetch(API+"/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({job:curJob, docs:curDocs})})
+    .then(function(r){ return r.text(); })
+    .then(function(txt) {
+      var d = JSON.parse(txt);
+      if (d.error) throw new Error(d.error);
+      var key = (curJob.title+"|"+curJob.company).toLowerCase();
+      appliedIds.add(key);
+      var rec = {id:Date.now(), jobKey:key, title:curJob.title, company:curJob.company, email:curJob.applyEmail, status:"Applied", date:new Date().toLocaleString(), fitScore:curDocs.fitScore, subject:curDocs.emailSubject};
+      apps.unshift(rec);
+      fetch(API+"/applications", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(rec)});
+      document.getElementById("s-sent").textContent = apps.length;
+      renderTracker();
+      renderJobs();
+      log("Sent to " + curJob.company + " with resume attached!", "success");
+      closeModal();
+      setTab(1);
+    })
+    .catch(function(e) {
+      log("Send failed: " + e.message, "error");
+      btn.disabled = false;
+      btn.innerHTML = "Send Email + Attach Resume via Gmail";
+    });
+}
+
+var SM = {
+  "Applied":["#0f2a1a","#4ade80","#166534"],
+  "Replied":["#0f1e3a","#60a5fa","#1d4ed8"],
+  "Interview":["#1e0f3a","#c084fc","#6d28d9"],
+  "Rejected":["#2a0f0f","#f87171","#991b1b"],
+  "Following Up":["#2a1a0f","#fb923c","#c2410c"]
+};
+
+function renderTracker() {
+  var list = document.getElementById("tl");
+  var empty = document.getElementById("te");
+  document.getElementById("tc").textContent = apps.length + " application" + (apps.length!==1?"s":"") + " tracked";
+  if (!apps.length) { empty.style.display="block"; list.innerHTML=""; return; }
+  empty.style.display = "none";
+  list.innerHTML = apps.map(function(a) {
+    var m = SM[a.status] || SM["Applied"];
+    var opts = Object.keys(SM).map(function(s){ return '<option'+(s===a.status?" selected":"")+'>'+s+'</option>'; }).join("");
+    return '<div class="acard"><div>'
+      +'<div style="font-family:\'Syne\',sans-serif;font-size:14px;color:#f1f5f9">'+a.title+'</div>'
+      +'<div style="font-size:12px;color:#475569;margin-top:2px">'+a.company+' &middot; '+(a.email||"")+'</div>'
+      +'<div style="font-size:11px;color:#334155;margin-top:4px">'+(a.date||"")+'</div>'
+      +'</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">'
+      +'<span class="badge" style="background:'+m[0]+';color:'+m[1]+';border-color:'+m[2]+'">'+a.status+'</span>'
+      +'<span style="font-size:11px;color:#4ade80">Match '+(a.fitScore||0)+'%</span>'
+      +'<select style="width:auto" onchange="updateStatus('+a.id+',this.value)">'+opts+'</select>'
+      +'</div></div>';
+  }).join("");
+}
+
+function updateStatus(id, status) {
+  apps = apps.map(function(a){ return a.id===id ? Object.assign({},a,{status:status}) : a; });
+  renderTracker();
+  fetch(API+"/applications/"+id, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({status:status})}).catch(function(){});
+}
+
+function loadInbox() {
+  var btn = document.getElementById("ib");
+  btn.innerHTML = '<span class="spinner"></span> Reading...';
+  btn.disabled = true;
+  fetch(API+"/inbox")
+    .then(function(r){ return r.json(); })
+    .then(function(d) {
+      if (d.error) throw new Error(d.error);
+      var emails = d.emails || [];
+      document.getElementById("s-inbox").textContent = emails.length;
+      document.getElementById("ie").style.display = emails.length ? "none" : "block";
+      document.getElementById("il").innerHTML = emails.map(function(e) {
+        return '<div class="icard"><div style="display:flex;justify-content:space-between">'
+          +'<div style="flex:1"><div style="font-family:\'Syne\',sans-serif;font-size:14px;color:#f1f5f9;margin-bottom:3px">'+(e.subject||"(no subject)")+'</div>'
+          +'<div style="font-size:11px;color:#475569;margin-bottom:6px">From: '+e.from+'</div>'
+          +'<div style="font-size:12px;color:#64748b;line-height:1.5">'+e.preview+'</div></div>'
+          +'<div style="margin-left:16px;font-size:11px;color:#334155">'+((e.date||"").slice(0,16))+'</div>'
+          +'</div></div>';
+      }).join("");
+      log(emails.length + " job emails found", "success");
+    })
+    .catch(function(e){ log("Inbox failed: "+e.message, "error"); })
+    .finally(function(){ btn.innerHTML = "Read Inbox"; btn.disabled = false; });
+}
+
+function getBulkEmails() {
+  var raw = document.getElementById("bulk-emails").value;
+  return raw.split(/[,\n]+/).map(function(e){ return e.trim(); }).filter(function(e){ return e.includes("@"); });
+}
+
+function bulkPreview() {
+  var emails = getBulkEmails();
+  if (!emails.length) { alert("Enter at least one email address."); return; }
+  if (!bulkResumeB64) { alert("Upload your resume PDF first."); return; }
+  var btn = document.getElementById("bulk-preview-btn");
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+  btn.disabled = true;
+  fetch(API+"/bulk-send", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({emails:emails, previewOnly:true, jobTitle:document.getElementById("bulk-job-title").value, company:document.getElementById("bulk-company").value, customMessage:document.getElementById("bulk-custom").value, resumePdf:bulkResumeB64})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    if (d.error) throw new Error(d.error);
+    document.getElementById("bulk-subject").textContent = "Subject: " + d.subject;
+    document.getElementById("bulk-body").textContent = d.body;
+    document.getElementById("bulk-preview").style.display = "block";
+    document.getElementById("bulk-send-btn").disabled = false;
+    log("Preview ready for " + emails.length + " recipients", "success");
+  })
+  .catch(function(e){ log("Preview failed: "+e.message, "error"); })
+  .finally(function(){ btn.innerHTML = "Preview Email"; btn.disabled = false; });
+}
+
+function bulkSend() {
+  var emails = getBulkEmails();
+  if (!emails.length) { alert("No emails found."); return; }
+  if (!bulkResumeB64) { alert("Upload your resume PDF first."); return; }
+  if (!confirm("Send to " + emails.length + " email(s)?")) return;
+  var btn = document.getElementById("bulk-send-btn");
+  btn.innerHTML = '<span class="spinner sg"></span> Sending...';
+  btn.disabled = true;
+  log("Sending to " + emails.length + " emails...");
+  fetch(API+"/bulk-send", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({emails:emails, jobTitle:document.getElementById("bulk-job-title").value, company:document.getElementById("bulk-company").value, customMessage:document.getElementById("bulk-custom").value, resumePdf:bulkResumeB64})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    if (d.error) throw new Error(d.error);
+    var html = '<div style="background:#050a12;border:1px solid #166534;border-radius:8px;padding:14px">';
+    html += '<div style="color:#4ade80;font-size:13px;font-weight:600;margin-bottom:10px">Sent '+d.sent+'/'+d.total+' emails</div>';
+    d.results.forEach(function(r) {
+      var color = r.status==="sent"?"#4ade80":r.status==="skipped"?"#fbbf24":"#f87171";
+      html += '<div style="font-size:11px;color:'+color+';margin-bottom:3px">'+(r.status==="sent"?"OK":"FAIL")+' '+r.email+(r.reason?' - '+r.reason:'')+'</div>';
+    });
+    html += '</div>';
+    document.getElementById("bulk-results").innerHTML = html;
+    document.getElementById("bulk-results").style.display = "block";
+    var cur = parseInt(document.getElementById("s-sent").textContent||"0");
+    document.getElementById("s-sent").textContent = cur + d.sent;
+    log("Bulk send done: "+d.sent+" sent", "success");
+  })
+  .catch(function(e){ log("Bulk send failed: "+e.message, "error"); })
+  .finally(function(){ btn.innerHTML = "Send to All Emails"; btn.disabled = false; });
+}
+
+function openModal() { document.getElementById("mo").classList.add("open"); }
+function closeModal() { document.getElementById("mo").classList.remove("open"); }
+document.getElementById("mo").addEventListener("click", function(e){ if(e.target===document.getElementById("mo")) closeModal(); });
+</script>
+</body>
+</html>
